@@ -1,0 +1,196 @@
+{% extends "layouts/main_layout.html" %}
+{% block title %}Evaluasi model{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Evaluasi model</h1>
+        <p>Kinerja Regresi Linear dan Triple Exponential Smoothing pada {{ results.test_records if results else 'data' }} observasi uji.</p>
+    </div>
+    {% if results %}
+    <div class="actions">
+        <a class="btn" href="{{ url_for('export_analysis', export_type='metrics') }}"><i class="ph ph-download-simple"></i>Metrik (CSV)</a>
+        <a class="btn" href="{{ url_for('export_analysis', export_type='summary') }}"><i class="ph ph-download-simple"></i>Ringkasan (JSON)</a>
+    </div>
+    {% endif %}
+</div>
+
+{% if results %}
+<div class="grid cols-3">
+    <div class="card span-2">
+        <div class="card-head">
+            <h2>Metrik error</h2>
+            <span class="muted small">Semakin kecil semakin baik</span>
+        </div>
+        <div class="card-body flush table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Metrik</th>
+                        <th class="right"><span class="dot dot-lr"></span> Regresi Linear</th>
+                        <th class="right"><span class="dot dot-tes"></span> TES</th>
+                        <th>Lebih kecil</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for row in results.metric_rows %}
+                <tr>
+                    <td>{{ row.name }}{% if row.name == 'MAPE' %} (%){% endif %}</td>
+                    <td class="right">{{ row.lr|num(4) }}</td>
+                    <td class="right">{{ row.tes|num(4) }}</td>
+                    <td><span class="badge"><span class="dot dot-{{ row.winner|lower }}"></span>{{ 'Regresi Linear' if row.winner == 'LR' else 'TES' }}</span></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-head"><h2>Kesimpulan notebook</h2></div>
+        <div class="card-body stack-sm">
+            <p>{{ results.recommendation }}.</p>
+            <p class="muted small">Penentuan metode terbaik berdasarkan RMSE pada data uji.</p>
+        </div>
+    </div>
+</div>
+
+<div class="note section">
+    <strong>Catatan metodologi.</strong>
+    Nilai TES pada titik ke-<em>t</em> dihitung setelah level diperbarui dengan nilai aktual di titik yang sama,
+    sehingga error TES di data uji mendekati nol (α = {{ results.tes_params.alpha|num(3) }}).
+    Regresi Linear memprediksi seluruh periode uji hanya dari fitur. Kedua angka error ini tidak setara;
+    lihat README untuk penjelasan lengkap.
+</div>
+
+<div class="card section">
+    <div class="card-head">
+        <div>
+            <h2>Aktual dan prediksi pada data uji</h2>
+            <p>{{ results.split.test_period.start[:10] }} sampai {{ results.split.test_period.end[:10] }}</p>
+        </div>
+        <div class="legend">
+            <span><span class="dot dot-actual"></span>Aktual</span>
+            <span><span class="dot dot-lr"></span>Regresi Linear</span>
+            <span><span class="dot dot-tes"></span>TES</span>
+        </div>
+    </div>
+    <div class="card-body"><div id="chart-test" class="chart tall"></div></div>
+</div>
+
+<div class="grid cols-2 section">
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2>Error per observasi</h2>
+                <p>Aktual dikurangi prediksi</p>
+            </div>
+        </div>
+        <div class="card-body"><div id="chart-error" class="chart"></div></div>
+    </div>
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2>Pembagian data</h2>
+                <p>{{ results.train_records }} observasi latih, {{ results.test_records }} observasi uji</p>
+            </div>
+            <div class="legend">
+                <span><span class="dot dot-train"></span>Latih</span>
+                <span><span class="dot dot-actual"></span>Uji</span>
+            </div>
+        </div>
+        <div class="card-body"><div id="chart-split" class="chart"></div></div>
+    </div>
+</div>
+
+<div class="grid cols-2 section">
+    <div class="card">
+        <div class="card-head">
+            <h2><span class="dot dot-lr"></span> Regresi Linear</h2>
+            <span class="muted small">scikit-learn · fitur distandardisasi</span>
+        </div>
+        <div class="card-body flush">
+            <table class="table">
+                <thead><tr><th>Fitur</th><th class="right">Koefisien</th></tr></thead>
+                <tbody>
+                {% for name in results.lr_meta.features %}
+                <tr><td><code>{{ name }}</code></td><td class="right">{{ results.lr_meta.coefficients[loop.index0]|num(4) }}</td></tr>
+                {% endfor %}
+                <tr><td>Intercept</td><td class="right">{{ results.lr_meta.intercept|num(4) }}</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-body" style="border-top: 1px solid var(--border);">
+            <dl class="dl">
+                <dt>R² data latih</dt><dd>{{ results.lr_meta.train_score|num(4) }}</dd>
+                <dt>R² data uji</dt><dd>{{ results.lr_meta.test_score|num(4) }}</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <h2><span class="dot dot-tes"></span> Triple Exponential Smoothing</h2>
+            <span class="muted small">Aditif · dioptimasi L-BFGS-B</span>
+        </div>
+        <div class="card-body stack">
+            <dl class="dl">
+                <dt>α (level)</dt><dd>{{ results.tes_params.alpha|num(4) }}</dd>
+                <dt>β (tren)</dt><dd>{{ results.tes_params.beta|num(4) }}</dd>
+                <dt>γ (musiman)</dt><dd>{{ results.tes_params.gamma|num(4) }}</dd>
+                <dt>Panjang musim</dt><dd>{{ results.season_length }} observasi</dd>
+            </dl>
+            <div class="formula">
+                Lₜ = α(Yₜ − Sₜ₋ₘ) + (1 − α)(Lₜ₋₁ + Tₜ₋₁)<br>
+                Tₜ = β(Lₜ − Lₜ₋₁) + (1 − β)Tₜ₋₁<br>
+                Sₜ = γ(Yₜ − Lₜ) + (1 − γ)Sₜ₋ₘ
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card section">
+    <div class="card-head"><h2>Saran penelitian lanjutan</h2></div>
+    <div class="card-body">
+        <ul class="list">
+            {% for item in results.future_research %}<li>{{ item }}</li>{% endfor %}
+        </ul>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if results %}
+{% include "layouts/plotly.html" %}
+<script>
+(function () {
+    var rows = {{ comparison|tojson }};
+    var h = {{ history|tojson }};
+    var split = {{ results.split|tojson }};
+    var c = Charts.color;
+    var x = rows.map(function (r) { return r.Tanggal; });
+    var pick = function (k) { return rows.map(function (r) { return r[k]; }); };
+
+    Charts.plot('chart-test', [
+        Charts.line('Aktual', x, pick('Actual'), c.actual, { mode: 'lines+markers', marker: { size: 4 } }),
+        Charts.line('Regresi Linear', x, pick('Linear_Regression'), c.lr),
+        Charts.line('TES', x, pick('Triple_Exp_Smoothing'), c.tes, { line: { dash: 'dot', width: 2 } })
+    ]);
+
+    Charts.plot('chart-error', [
+        { type: 'bar', name: 'Regresi Linear', x: x, y: pick('Error_LR'), marker: { color: c.lr },
+          hovertemplate: '%{y:.2f}<extra>Regresi Linear</extra>' },
+        { type: 'bar', name: 'TES', x: x, y: pick('Error_TES'), marker: { color: c.tes },
+          hovertemplate: '%{y:.2f}<extra>TES</extra>' }
+    ], { barmode: 'group', bargap: 0.25, yaxis: { title: { text: 'Error (ton)' } } });
+
+    var n = split.train_size;
+    Charts.plot('chart-split', [
+        Charts.line('Latih', h.dates.slice(0, n), h.values.slice(0, n), c.train),
+        Charts.line('Uji', h.dates.slice(n), h.values.slice(n), c.actual)
+    ], Charts.band(split.test_period.start, split.test_period.end));
+})();
+</script>
+{% endif %}
+{% endblock %}

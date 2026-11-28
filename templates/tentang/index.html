@@ -1,0 +1,77 @@
+{% extends "layouts/main_layout.html" %}
+{% block title %}Tentang{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Tentang aplikasi</h1>
+        <p>Aplikasi ini menyajikan hasil perbandingan dua metode peramalan untuk hasil produksi pertanian.
+           Model dilatih di notebook Jupyter, lalu hasilnya dibaca oleh aplikasi Flask.</p>
+    </div>
+</div>
+
+<div class="grid cols-2">
+    <div class="card">
+        <div class="card-head"><h2>Data</h2></div>
+        <div class="card-body">
+            <dl class="dl">
+                {% if results %}
+                <dt>Wilayah</dt><dd>{{ results.location }}</dd>
+                <dt>Periode</dt><dd>{{ results.years|first }}–{{ results.years|last }}</dd>
+                <dt>Jumlah observasi</dt><dd>{{ results.total_records }} (sekitar dua per bulan, tanggal tidak beraturan)</dd>
+                <dt>Pembagian</dt><dd>{{ results.train_records }} latih, {{ results.test_records }} uji, berurutan menurut waktu</dd>
+                {% endif %}
+                <dt>Kolom</dt>
+                <dd>No, Tanggal, Luas lahan (ha), Hasil produksi (ton), Jumlah petani (KK)</dd>
+                <dt>Target</dt><dd>Hasil produksi (ton)</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-head"><h2>Teknologi</h2></div>
+        <div class="card-body">
+            <dl class="dl">
+                <dt>Analisis</dt><dd>Python, pandas, NumPy, scikit-learn, SciPy, Jupyter</dd>
+                <dt>Aplikasi web</dt><dd>Flask, Jinja2</dd>
+                <dt>Database</dt><dd>MySQL / MariaDB (akun pengguna dan data mentah)</dd>
+                <dt>Grafik</dt><dd>Plotly.js</dd>
+            </dl>
+        </div>
+    </div>
+</div>
+
+<div class="grid cols-2 section">
+    <div class="card">
+        <div class="card-head"><h2><span class="dot dot-lr"></span> Regresi Linear</h2></div>
+        <div class="card-body stack">
+            <p>Model linear berganda dengan empat fitur: indeks waktu, luas lahan, jumlah petani, dan bulan.
+               Fitur numerik distandardisasi dengan <code>StandardScaler</code>.</p>
+            <div class="formula">Ŷ = b₀ + b₁·Waktu + b₂·LuasLahan + b₃·JumlahPetani + b₄·Bulan</div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-head"><h2><span class="dot dot-tes"></span> Triple Exponential Smoothing</h2></div>
+        <div class="card-body stack">
+            <p>Holt-Winters aditif dengan komponen level, tren, dan musiman. Parameter α, β, γ dicari dengan
+               meminimalkan MSE pada data latih.</p>
+            <div class="formula">Ŷₜ₊ₕ = Lₜ + h·Tₜ + Sₜ₊ₕ₋ₘ</div>
+        </div>
+    </div>
+</div>
+
+<div class="card section">
+    <div class="card-head"><h2>Metrik evaluasi</h2></div>
+    <div class="card-body flush table-wrap">
+        <table class="table">
+            <thead><tr><th>Metrik</th><th>Rumus</th><th>Satuan</th></tr></thead>
+            <tbody>
+                <tr><td>MAE</td><td class="mono">Σ|Y − Ŷ| / n</td><td>ton</td></tr>
+                <tr><td>MSE</td><td class="mono">Σ(Y − Ŷ)² / n</td><td>ton²</td></tr>
+                <tr><td>RMSE</td><td class="mono">√MSE</td><td>ton</td></tr>
+                <tr><td>MAPE</td><td class="mono">(100 / n) · Σ|(Y − Ŷ) / Y|</td><td>%</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

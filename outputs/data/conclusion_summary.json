@@ -1,0 +1,23 @@
+{
+  "best_method": "Triple Exponential Smoothing",
+  "best_method_rmse": 0.4052332475375744,
+  "performance_summary": {
+    "linear_regression": {
+      "description": "Cocok untuk data dengan trend linear",
+      "rmse": 39.10041640807205,
+      "mape": 77.55650789216682
+    },
+    "triple_exponential_smoothing": {
+      "description": "Cocok untuk data dengan pola musiman",
+      "rmse": 0.4052332475375744,
+      "mape": 0.6228392725754438
+    }
+  },
+  "recommendation": "Triple Exponential Smoothing memberikan performa lebih baik untuk dataset ini",
+  "future_research_suggestions": [
+    "Coba metode ensemble (kombinasi kedua metode)",
+    "Pertimbangkan faktor eksternal seperti cuaca dan harga",
+    "Gunakan cross-validation untuk evaluasi yang lebih robust",
+    "Eksplorasi metode machine learning lainnya (Random Forest, LSTM, dll)"
+  ]
+}

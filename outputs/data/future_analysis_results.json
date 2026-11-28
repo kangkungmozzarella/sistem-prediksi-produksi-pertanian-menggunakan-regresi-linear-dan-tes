@@ -1,0 +1,118 @@
+{
+  "yearly_analysis": {
+    "2025": {
+      "LR_Mean": 7.67,
+      "LR_Min": 6.95,
+      "LR_Max": 8.38,
+      "TES_Mean": 57.68,
+      "TES_Min": 50.31,
+      "TES_Max": 64.09
+    },
+    "2026": {
+      "LR_Mean": 7.83,
+      "LR_Min": 7.11,
+      "LR_Max": 8.54,
+      "TES_Mean": 76.95,
+      "TES_Min": 69.58,
+      "TES_Max": 83.36
+    },
+    "2027": {
+      "LR_Mean": 7.99,
+      "LR_Min": 7.27,
+      "LR_Max": 8.7,
+      "TES_Mean": 96.21,
+      "TES_Min": 88.84,
+      "TES_Max": 102.62
+    },
+    "2028": {
+      "LR_Mean": 8.14,
+      "LR_Min": 7.43,
+      "LR_Max": 8.86,
+      "TES_Mean": 115.47,
+      "TES_Min": 108.1,
+      "TES_Max": 121.88
+    },
+    "2029": {
+      "LR_Mean": 8.3,
+      "LR_Min": 7.59,
+      "LR_Max": 9.02,
+      "TES_Mean": 134.74,
+      "TES_Min": 127.37,
+      "TES_Max": 141.15
+    }
+  },
+  "monthly_analysis": {
+    "1": {
+      "LR_Prediction": 7.27,
+      "TES_Prediction": 97.15
+    },
+    "2": {
+      "LR_Prediction": 7.4,
+      "TES_Prediction": 97.76
+    },
+    "3": {
+      "LR_Prediction": 7.53,
+      "TES_Prediction": 98.9
+    },
+    "4": {
+      "LR_Prediction": 7.66,
+      "TES_Prediction": 101.41
+    },
+    "5": {
+      "LR_Prediction": 7.79,
+      "TES_Prediction": 101.92
+    },
+    "6": {
+      "LR_Prediction": 7.92,
+      "TES_Prediction": 102.62
+    },
+    "7": {
+      "LR_Prediction": 8.05,
+      "TES_Prediction": 88.84
+    },
+    "8": {
+      "LR_Prediction": 8.18,
+      "TES_Prediction": 92.99
+    },
+    "9": {
+      "LR_Prediction": 8.31,
+      "TES_Prediction": 90.52
+    },
+    "10": {
+      "LR_Prediction": 8.44,
+      "TES_Prediction": 93.03
+    },
+    "11": {
+      "LR_Prediction": 8.57,
+      "TES_Prediction": 98.06
+    },
+    "12": {
+      "LR_Prediction": 8.7,
+      "TES_Prediction": 91.33
+    }
+  },
+  "historical_monthly": {
+    "2": 21.176363636363636,
+    "3": 15.704,
+    "4": 18.63736842105263,
+    "5": 22.566111111111113,
+    "6": 17.38421052631579,
+    "7": 20.21884615384615,
+    "8": 29.97653846153846,
+    "9": 40.080370370370375,
+    "10": 31.324,
+    "11": 23.258666666666667,
+    "12": 20.511578947368424
+  },
+  "insights": {
+    "lr_average": 7.985775762964274,
+    "tes_average": 96.21097222222224,
+    "average_difference": 88.22519645925796,
+    "historical_peak_month": 9,
+    "lr_peak_month": 12,
+    "tes_peak_month": 6,
+    "historical_peak_month_name": "September",
+    "lr_peak_month_name": "December",
+    "tes_peak_month_name": "June"
+  }
+}

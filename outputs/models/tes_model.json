@@ -1,0 +1,10 @@
+{
+  "model_type": "TripleExponentialSmoothing",
+  "optimal_params": {
+    "alpha": 0.99,
+    "beta": 0.014994128888830066,
+    "gamma": 0.01
+  },
+  "season_length": 12,
+  "function_code": "See tes_function.py for implementation"
+}

@@ -1,0 +1,32 @@
+{% extends "layouts/base.html" %}
+{% block title %}Masuk{% endblock %}
+
+{% block body %}
+<main class="auth">
+    <div class="auth-card">
+        <a href="{{ url_for('homepage') }}" class="brand">
+            <span class="brand-mark"><i class="ph ph-plant"></i></span>
+            <span>AgriPredict</span>
+        </a>
+        {% include "layouts/flashes.html" %}
+        <div class="card">
+            <div class="card-body">
+                <h1 style="font-size: 18px; margin-bottom: 18px;">Masuk</h1>
+                <form method="POST" action="{{ url_for('login') }}">
+                    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                    <div class="field">
+                        <label for="username">Username</label>
+                        <input class="input" type="text" id="username" name="username" autocomplete="username" required autofocus>
+                    </div>
+                    <div class="field">
+                        <label for="password">Password</label>
+                        <input class="input" type="password" id="password" name="password" autocomplete="current-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block" style="margin-top: 20px;">Masuk</button>
+                </form>
+            </div>
+        </div>
+        <a href="{{ url_for('homepage') }}" class="auth-back">Kembali ke beranda</a>
+    </div>
+</main>
+{% endblock %}

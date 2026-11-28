@@ -1,0 +1,17 @@
+{
+  "lr_error_stats": {
+    "mean_abs_error": 36.891875,
+    "max_error": 66.49,
+    "min_error": 2.78,
+    "std_error": 13.092420847330605
+  },
+  "tes_error_stats": {
+    "mean_abs_error": 0.32166666666666666,
+    "max_error": 0.91,
+    "min_error": 0.02,
+    "std_error": 0.24848762401934657
+  },
+  "best_method_count": {
+    "Triple_Exp_Smoothing": 48
+  }
+}

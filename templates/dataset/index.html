@@ -1,0 +1,120 @@
+{% extends "layouts/main_layout.html" %}
+{% block title %}Dataset{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Dataset</h1>
+        <p>Data mentah produksi yang tersimpan di database. Hasil analisis tetap dibaca dari folder <code>outputs/</code>;
+           jalankan ulang notebook setelah data berubah.</p>
+    </div>
+    <div class="actions">
+        <button type="button" class="btn btn-primary" data-open="upload-dialog"><i class="ph ph-upload-simple"></i>Unggah CSV</button>
+        {% if datasets %}
+        <a class="btn" href="{{ url_for('dataset_export') }}"><i class="ph ph-download-simple"></i>Ekspor CSV</a>
+        <form method="POST" action="{{ url_for('dataset_clear') }}" data-confirm="Hapus semua {{ datasets|length }} baris data? Tindakan ini tidak bisa dibatalkan.">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger"><i class="ph ph-trash"></i>Hapus semua</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+{% if stats %}
+<div class="grid cols-4">
+    <div class="card kpi">
+        <div class="kpi-label">Jumlah baris</div>
+        <div class="kpi-value">{{ stats.count }}</div>
+    </div>
+    <div class="card kpi">
+        <div class="kpi-label">Periode</div>
+        <div class="kpi-value">{% if stats.year_start %}{{ stats.year_start }}–{{ stats.year_end }}{% else %}–{% endif %}</div>
+    </div>
+    <div class="card kpi">
+        <div class="kpi-label">Rata-rata produksi</div>
+        <div class="kpi-value">{{ stats.avg_produksi|num }}<small>ton</small></div>
+    </div>
+    <div class="card kpi">
+        <div class="kpi-label">Total produksi</div>
+        <div class="kpi-value">{{ stats.total_produksi|num(0) }}<small>ton</small></div>
+    </div>
+</div>
+{% endif %}
+
+<div class="card section">
+    <div class="card-head">
+        <h2>Data produksi</h2>
+        {% if datasets %}
+        <div class="search">
+            <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+            <input class="input" type="search" placeholder="Cari tanggal atau nilai" data-filter="dataset-table" aria-label="Cari di tabel">
+        </div>
+        {% endif %}
+    </div>
+    <div class="card-body flush table-wrap scroll">
+        <table class="table" id="dataset-table">
+            <thead>
+                <tr>
+                    <th><button class="sort" data-col="0" data-type="num">No <i class="ph ph-caret-up-down"></i></button></th>
+                    <th>Tanggal</th>
+                    <th class="right"><button class="sort" data-col="2" data-type="num">Luas lahan (ha) <i class="ph ph-caret-up-down"></i></button></th>
+                    <th class="right"><button class="sort" data-col="3" data-type="num">Hasil produksi (ton) <i class="ph ph-caret-up-down"></i></button></th>
+                    <th class="right"><button class="sort" data-col="4" data-type="num">Jumlah petani (KK) <i class="ph ph-caret-up-down"></i></button></th>
+                    <th><span class="sr-only">Aksi</span></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for d in datasets %}
+            <tr>
+                <td>{{ d.no_urut }}</td>
+                <td>{{ d.tanggal_bulan }}</td>
+                <td class="right">{{ d.luas_lahan|num(3) }}</td>
+                <td class="right">{{ d.hasil_produksi|num }}</td>
+                <td class="right">{{ d.jumlah_petani }}</td>
+                <td class="right">
+                    <form method="POST" action="{{ url_for('dataset_delete', dataset_id=d.id) }}" data-confirm="Hapus baris No {{ d.no_urut }} ({{ d.tanggal_bulan }})?">
+                        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-icon danger" title="Hapus baris" aria-label="Hapus baris {{ d.no_urut }}"><i class="ph ph-trash"></i></button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="empty">Belum ada data. Unggah file CSV untuk mulai.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if datasets %}
+    <div class="card-body small muted" style="border-top: 1px solid var(--border);">
+        Menampilkan <span data-count="dataset-table">{{ datasets|length }}</span> dari {{ datasets|length }} baris.
+    </div>
+    {% endif %}
+</div>
+
+<dialog class="modal" id="upload-dialog" aria-labelledby="upload-title">
+    <form method="POST" action="{{ url_for('dataset_upload') }}" enctype="multipart/form-data">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <div class="modal-head">
+            <h2 id="upload-title">Unggah dataset</h2>
+            <button type="button" class="btn btn-icon" data-close aria-label="Tutup"><i class="ph ph-x"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="field">
+                <label for="file">File CSV</label>
+                <input class="input" type="file" id="file" name="file" accept=".csv,text/csv" required>
+                <span class="hint">Baris pertama dianggap header. Urutan kolom:
+                    <code>No, Tanggal/Bulan, Luas Lahan (Hek), Hasil Produksi (Ton), Jumlah Petani (KK)</code>.
+                    Contoh tanggal: <code>2 April 2015</code>. Maksimal 2 MB.</span>
+            </div>
+            <label class="check">
+                <input type="checkbox" name="replace" value="1" checked>
+                <span>Ganti data yang ada. Jika tidak dicentang, baris baru ditambahkan di belakang data lama.</span>
+            </label>
+        </div>
+        <div class="modal-foot">
+            <button type="button" class="btn" data-close>Batal</button>
+            <button type="submit" class="btn btn-primary">Unggah</button>
+        </div>
+    </form>
+</dialog>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "layouts/base.html" %}
+{% block title %}Analisis Prediksi Produksi Pertanian{% endblock %}
+
+{% block body %}
+<header class="public-nav">
+    <a href="{{ url_for('homepage') }}" class="brand">
+        <span class="brand-mark"><i class="ph ph-plant"></i></span>
+        <span>AgriPredict</span>
+    </a>
+    <a href="{{ url_for('login') }}" class="btn btn-sm">Masuk</a>
+</header>
+
+<main class="public">
+    <section class="hero">
+        <div class="eyebrow">
+            {% if results %}{{ results.location }} · data {{ results.period }}{% else %}Analisis deret waktu{% endif %}
+        </div>
+        <h1>Perbandingan Regresi Linear dan Triple Exponential Smoothing untuk produksi pertanian</h1>
+        <p>
+            Aplikasi ini menampilkan hasil dua metode peramalan pada data historis hasil produksi:
+            evaluasi di data uji, perbandingan per observasi, dan proyeksi lima tahun ke depan.
+        </p>
+        <div class="actions">
+            <a href="{{ url_for('login') }}" class="btn btn-primary">Masuk ke dashboard <i class="ph ph-arrow-right"></i></a>
+        </div>
+    </section>
+
+    {% if results %}
+    <section class="figures" aria-label="Ringkasan data">
+        <div>
+            <div class="value">{{ results.total_records }}</div>
+            <div class="label">observasi, {{ results.years|first }}–{{ results.years|last }}</div>
+        </div>
+        <div>
+            <div class="value">{{ results.train_records }} / {{ results.test_records }}</div>
+            <div class="label">data latih / data uji ({{ results.split_ratio }})</div>
+        </div>
+        <div>
+            <div class="value">{{ results.lr.RMSE|num }} / {{ results.tes.RMSE|num }}</div>
+            <div class="label">RMSE Regresi Linear / TES</div>
+        </div>
+        <div>
+            <div class="value">{{ results.future.total_months }}</div>
+            <div class="label">bulan proyeksi ({{ results.future.prediction_period }})</div>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="section grid cols-2" style="margin-top: 40px;">
+        <div>
+            <h2 class="title">Metode</h2>
+            <div class="stack">
+                <div>
+                    <h3><span class="dot dot-lr"></span> Regresi Linear</h3>
+                    <p class="muted">Memodelkan hasil produksi dari indeks waktu, luas lahan, jumlah petani, dan bulan.</p>
+                </div>
+                <div>
+                    <h3><span class="dot dot-tes"></span> Triple Exponential Smoothing (Holt-Winters)</h3>
+                    <p class="muted">Memperbarui level, tren, dan komponen musiman secara bertahap; parameter α, β, γ dioptimasi dengan L-BFGS-B.</p>
+                </div>
+                <div>
+                    <h3>Evaluasi</h3>
+                    <p class="muted">MAE, MSE, RMSE, dan MAPE dihitung pada 20% data terakhir.</p>
+                </div>
+            </div>
+        </div>
+        <div>
+            <h2 class="title">Alur kerja</h2>
+            <ol class="steps">
+                <li><div><h3>Persiapan data</h3><p>Parsing tanggal, pengurutan, fitur waktu, dan standardisasi fitur numerik.</p></div></li>
+                <li><div><h3>Pembagian data</h3><p>Data dibagi berurutan menurut waktu: 80% latih, 20% uji.</p></div></li>
+                <li><div><h3>Pelatihan</h3><p>Regresi Linear dengan scikit-learn; TES diimplementasikan langsung dengan NumPy.</p></div></li>
+                <li><div><h3>Evaluasi dan proyeksi</h3><p>Metrik error pada data uji, lalu proyeksi 60 bulan ke depan.</p></div></li>
+            </ol>
+        </div>
+    </section>
+</main>
+{% endblock %}

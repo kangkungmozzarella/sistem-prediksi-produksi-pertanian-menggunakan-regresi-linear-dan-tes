@@ -1,0 +1,86 @@
+{
+  "project_info": {
+    "title": "ANALISIS PERBANDINGAN METODE REGRESI LINEAR DAN METODE TRIPLE EXPONENTIAL SMOOTHING UNTUK TINGKAT HASIL PRODUKSI PERTANIAN DI KABUPATEN BENER MERIAH",
+    "location": "Kabupaten Bener Meriah",
+    "period": "2015 - 2024",
+    "total_records": 240,
+    "analysis_date": "2025-07-24 14:37:53"
+  },
+  "data_summary": {
+    "date_range": {
+      "start": "2015-04-02 00:00:00",
+      "end": "2024-12-25 00:00:00"
+    },
+    "total_records": 240,
+    "years_covered": [
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "train_test_split": "80:20",
+    "train_records": 192,
+    "test_records": 48
+  },
+  "model_performance": {
+    "best_method": "Triple Exponential Smoothing",
+    "linear_regression": {
+      "MAE": 36.891835111922006,
+      "MSE": 1528.8425632846302,
+      "RMSE": 39.10041640807205,
+      "MAPE": 77.55650789216682
+    },
+    "triple_exponential_smoothing": {
+      "MAE": 0.32172162511451324,
+      "MSE": 0.16421398490984904,
+      "RMSE": 0.4052332475375744,
+      "MAPE": 0.6228392725754438
+    }
+  },
+  "future_predictions": {
+    "prediction_period": "2025-2029",
+    "total_months": 60,
+    "lr_average": 7.9849999999999985,
+    "tes_average": 96.21116666666667
+  },
+  "file_locations": {
+    "models": {
+      "linear_regression": "outputs/models/linear_regression_model.pkl",
+      "scaler": "outputs/models/scaler.pkl",
+      "tes_parameters": "outputs/models/tes_model.json",
+      "tes_function": "outputs/models/tes_function.py"
+    },
+    "data": {
+      "processed_dataset": "outputs/data/processed_dataset.csv",
+      "train_data": "outputs/data/train_data.csv",
+      "test_data": "outputs/data/test_data.csv",
+      "future_predictions": "outputs/data/complete_future_predictions.csv",
+      "evaluation_metrics": "outputs/data/evaluation_metrics.json",
+      "detailed_comparison": "outputs/data/detailed_predictions_comparison.csv"
+    },
+    "visualizations": {
+      "time_series": "outputs/visualizations/time_series_plot.html",
+      "model_comparison": "outputs/visualizations/model_comparison.html",
+      "future_predictions": "outputs/visualizations/future_predictions.html",
+      "error_analysis": "outputs/visualizations/error_analysis.html",
+      "seasonal_patterns": "outputs/visualizations/seasonal_pattern_comparison.html"
+    }
+  },
+  "key_findings": {
+    "best_performing_model": "Triple Exponential Smoothing",
+    "rmse_difference": 38.69518316053448,
+    "lr_rmse": 39.10041640807205,
+    "tes_rmse": 0.4052332475375744,
+    "recommendation": "Triple Exponential Smoothing memberikan performa lebih baik untuk dataset ini",
+    "seasonal_pattern_detected": true,
+    "trend_analysis": "Positive trend detected in agricultural production",
+    "future_lr_avg": 7.9849999999999985,
+    "future_tes_avg": 96.21116666666667
+  }
+}

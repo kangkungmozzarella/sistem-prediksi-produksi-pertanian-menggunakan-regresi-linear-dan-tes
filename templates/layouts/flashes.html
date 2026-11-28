@@ -1,0 +1,13 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flashes" role="status">
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category if category in ['success', 'danger'] else 'info' }}">
+        <i class="ph {{ 'ph-check-circle' if category == 'success' else 'ph-warning-circle' if category == 'danger' else 'ph-info' }}" aria-hidden="true"></i>
+        <span>{{ message }}</span>
+        <button type="button" data-dismiss aria-label="Tutup"><i class="ph ph-x"></i></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}

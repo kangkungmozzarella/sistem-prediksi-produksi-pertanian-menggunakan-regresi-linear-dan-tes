@@ -1,0 +1,118 @@
+{% extends "layouts/main_layout.html" %}
+{% block title %}Pengguna{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Pengguna</h1>
+        <p>Akun yang bisa masuk ke dashboard. Password disimpan sebagai hash.</p>
+    </div>
+    <div class="actions">
+        <button type="button" class="btn btn-primary" data-open="add-dialog"><i class="ph ph-plus"></i>Tambah pengguna</button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body flush table-wrap">
+        <table class="table">
+            <thead>
+                <tr><th>Nama</th><th>Username</th><th></th></tr>
+            </thead>
+            <tbody>
+            {% for u in users %}
+            <tr>
+                <td>
+                    {{ u.nama_user }}
+                    {% if u.username == session.username %}<span class="badge badge-accent" style="margin-left: 6px;">Anda</span>{% endif %}
+                </td>
+                <td class="mono">{{ u.username }}</td>
+                <td class="right nowrap">
+                    <button type="button" class="btn btn-sm" data-open="edit-dialog"
+                            data-fill-id="{{ u.id_user }}" data-fill-nama-user="{{ u.nama_user }}" data-fill-username="{{ u.username }}">
+                        Ubah
+                    </button>
+                    {% if u.username != session.username %}
+                    <button type="button" class="btn btn-sm btn-danger" data-open="delete-dialog"
+                            data-fill-id="{{ u.id_user }}" data-fill-username="{{ u.username }}">
+                        Hapus
+                    </button>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="empty">Belum ada pengguna.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% macro user_fields(require_password) %}
+<div class="field">
+    <label>Nama
+        <input class="input" type="text" name="nama_user" minlength="2" maxlength="100" required>
+    </label>
+</div>
+<div class="field">
+    <label>Username
+        <input class="input" type="text" name="username" pattern="[A-Za-z0-9_]{3,50}" maxlength="50" required>
+    </label>
+    <span class="hint">3–50 karakter: huruf, angka, atau garis bawah.</span>
+</div>
+<div class="field">
+    <label>{{ 'Password' if require_password else 'Password baru' }}
+        <input class="input" type="password" name="password" minlength="6" autocomplete="new-password" {{ 'required' if require_password }}>
+    </label>
+    <span class="hint">{{ 'Minimal 6 karakter.' if require_password else 'Kosongkan jika tidak ingin mengganti.' }}</span>
+</div>
+{% endmacro %}
+
+<dialog class="modal" id="add-dialog" aria-labelledby="add-title">
+    <form method="POST" action="{{ url_for('users_add') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <div class="modal-head">
+            <h2 id="add-title">Tambah pengguna</h2>
+            <button type="button" class="btn btn-icon" data-close aria-label="Tutup"><i class="ph ph-x"></i></button>
+        </div>
+        <div class="modal-body">{{ user_fields(true) }}</div>
+        <div class="modal-foot">
+            <button type="button" class="btn" data-close>Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="modal" id="edit-dialog" aria-labelledby="edit-title">
+    <form method="POST" action="{{ url_for('users_update') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="id">
+        <div class="modal-head">
+            <h2 id="edit-title">Ubah pengguna</h2>
+            <button type="button" class="btn btn-icon" data-close aria-label="Tutup"><i class="ph ph-x"></i></button>
+        </div>
+        <div class="modal-body">{{ user_fields(false) }}</div>
+        <div class="modal-foot">
+            <button type="button" class="btn" data-close>Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan perubahan</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="modal" id="delete-dialog" aria-labelledby="delete-title">
+    <form method="POST" action="{{ url_for('users_delete') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="id">
+        <div class="modal-head">
+            <h2 id="delete-title">Hapus pengguna</h2>
+            <button type="button" class="btn btn-icon" data-close aria-label="Tutup"><i class="ph ph-x"></i></button>
+        </div>
+        <div class="modal-body">
+            <p>Akun <strong class="mono" data-text="username"></strong> akan dihapus dan tidak bisa masuk lagi.</p>
+        </div>
+        <div class="modal-foot">
+            <button type="button" class="btn" data-close>Batal</button>
+            <button type="submit" class="btn btn-danger-solid">Hapus</button>
+        </div>
+    </form>
+</dialog>
+{% endblock %}

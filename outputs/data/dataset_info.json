@@ -1,0 +1,99 @@
+{
+  "shape": [
+    240,
+    5
+  ],
+  "columns": [
+    "No",
+    "Tanggal/Bulan",
+    "Luas Lahan (Hek)",
+    "Hasil Produksi (Ton)",
+    "Jumlah Petani (KK)"
+  ],
+  "dtypes": {
+    "No": "int64",
+    "Tanggal/Bulan": "object",
+    "Luas Lahan (Hek)": "float64",
+    "Hasil Produksi (Ton)": "float64",
+    "Jumlah Petani (KK)": "int64"
+  },
+  "description": {
+    "No": {
+      "count": 240.0,
+      "mean": 120.5,
+      "std": 69.42621983083913,
+      "min": 1.0,
+      "25%": 60.75,
+      "50%": 120.5,
+      "75%": 180.25,
+      "max": 240.0
+    },
+    "Luas Lahan (Hek)": {
+      "count": 240.0,
+      "mean": 1.0952083333333331,
+      "std": 0.09325736161353994,
+      "min": 1.029,
+      "25%": 1.04,
+      "50%": 1.051,
+      "75%": 1.103,
+      "max": 1.28
+    },
+    "Hasil Produksi (Ton)": {
+      "count": 240.0,
+      "mean": 24.889791666666667,
+      "std": 15.352843478824564,
+      "min": 10.58,
+      "25%": 14.37,
+      "50%": 16.86,
+      "75%": 32.85,
+      "max": 82.58
+    },
+    "Jumlah Petani (KK)": {
+      "count": 240.0,
+      "mean": 51.05,
+      "std": 21.915337286206682,
+      "min": 23.0,
+      "25%": 38.0,
+      "50%": 44.0,
+      "75%": 56.0,
+      "max": 116.0
+    }
+  },
+  "sample_data": [
+    {
+      "No": 1,
+      "Tanggal/Bulan": "2 April 2015",
+      "Luas Lahan (Hek)": 1.029,
+      "Hasil Produksi (Ton)": 13.53,
+      "Jumlah Petani (KK)": 38
+    },
+    {
+      "No": 2,
+      "Tanggal/Bulan": "14 April 2015",
+      "Luas Lahan (Hek)": 1.029,
+      "Hasil Produksi (Ton)": 12.09,
+      "Jumlah Petani (KK)": 39
+    },
+    {
+      "No": 3,
+      "Tanggal/Bulan": "25 April 2015",
+      "Luas Lahan (Hek)": 1.029,
+      "Hasil Produksi (Ton)": 14.56,
+      "Jumlah Petani (KK)": 33
+    },
+    {
+      "No": 4,
+      "Tanggal/Bulan": "11 May 2015",
+      "Luas Lahan (Hek)": 1.029,
+      "Hasil Produksi (Ton)": 15.46,
+      "Jumlah Petani (KK)": 40
+    },
+    {
+      "No": 5,
+      "Tanggal/Bulan": "20 May 2015",
+      "Luas Lahan (Hek)": 1.029,
+      "Hasil Produksi (Ton)": 15.2,
+      "Jumlah Petani (KK)": 35
+    }
+  ]
+}

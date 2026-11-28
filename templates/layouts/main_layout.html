@@ -1,0 +1,56 @@
+{% extends "layouts/base.html" %}
+
+
+
+{% block body %}
+{% set nav_items = [
+    ('Ringkasan', [
+        ('dashboard', 'Dashboard', 'ph-squares-four'),
+    ]),
+    ('Analisis', [
+        ('dataset', 'Dataset', 'ph-table'),
+        ('analisis', 'Evaluasi model', 'ph-chart-line'),
+        ('perbandingan', 'Data uji', 'ph-columns'),
+        ('prediksi', 'Prediksi 2025–2029', 'ph-trend-up'),
+    ]),
+    ('Sistem', [
+        ('users', 'Pengguna', 'ph-users'),
+        ('tentang', 'Tentang', 'ph-info'),
+    ]),
+] %}
+<div class="app">
+    <aside class="sidebar">
+        <a href="{{ url_for('dashboard') }}" class="brand">
+            <span class="brand-mark"><i class="ph ph-plant"></i></span>
+            <span>AgriPredict<small>Regresi Linear vs TES</small></span>
+        </a>
+
+        <nav class="nav" aria-label="Navigasi utama">
+            {% for label, items in nav_items %}
+            <div class="nav-label">{{ label }}</div>
+            {% for endpoint, text, icon in items %}
+            <a href="{{ url_for(endpoint) }}" class="{{ 'active' if request.endpoint == endpoint }}"
+               {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>
+                <i class="ph {{ icon }}" aria-hidden="true"></i>{{ text }}
+            </a>
+            {% endfor %}
+            {% endfor %}
+        </nav>
+
+        <div class="sidebar-foot">
+            <div class="who">{{ session.get('nama_user') or session.get('username') }}</div>
+            <a href="{{ url_for('logout') }}"><i class="ph ph-sign-out" aria-hidden="true"></i>Keluar</a>
+        </div>
+    </aside>
+
+    <div class="main">
+        <main class="content">
+            {% include "layouts/flashes.html" %}
+            {% block content %}{% endblock %}
+        </main>
+        <footer class="footer">
+            AgriPredict · Analisis prediksi produksi pertanian dengan Regresi Linear dan Triple Exponential Smoothing
+        </footer>
+    </div>
+</div>
+{% endblock %}

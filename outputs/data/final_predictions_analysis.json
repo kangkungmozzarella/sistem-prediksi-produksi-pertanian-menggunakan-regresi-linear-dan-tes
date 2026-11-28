@@ -1,0 +1,45 @@
+{
+  "lr_extremes": {
+    "max": {
+      "value": 9.02,
+      "date": "December 2029",
+      "index": 59
+    },
+    "min": {
+      "value": 6.95,
+      "date": "January 2025",
+      "index": 0
+    }
+  },
+  "tes_extremes": {
+    "max": {
+      "value": 141.15,
+      "date": "June 2029",
+      "index": 53
+    },
+    "min": {
+      "value": 50.31,
+      "date": "July 2025",
+      "index": 6
+    }
+  },
+  "statistics": {
+    "lr_predictions": {
+      "mean": 7.9849999999999985,
+      "min": 6.95,
+      "max": 9.02,
+      "std": 0.5068262832134223
+    },
+    "tes_predictions": {
+      "mean": 96.21116666666667,
+      "min": 50.31,
+      "max": 141.15,
+      "std": 27.848715583178492
+    },
+    "difference_analysis": {
+      "mean_abs_difference": 88.22533333333334,
+      "max_difference": 132.91,
+      "min_difference": 42.58
+    }
+  }
+}

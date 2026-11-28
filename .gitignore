@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Konfigurasi lokal
+.env
+
+# Grafik HTML dari notebook (masing-masing ~4,6 MB karena menyertakan plotly.js).
+# Aplikasi merender grafik langsung dari file CSV/JSON di outputs/data.
+outputs/visualizations/*.html
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

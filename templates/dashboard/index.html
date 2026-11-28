@@ -1,0 +1,101 @@
+{% extends "layouts/main_layout.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Dashboard</h1>
+        {% if results %}<p>{{ results.location }} · data {{ results.period }} · dibagi {{ results.split_ratio }} menurut waktu</p>{% endif %}
+    </div>
+</div>
+
+{% if results %}
+<div class="grid cols-4">
+    <div class="card kpi">
+        <div class="kpi-label">Observasi</div>
+        <div class="kpi-value">{{ results.total_records }}</div>
+        <div class="kpi-sub">{{ results.train_records }} latih · {{ results.test_records }} uji</div>
+    </div>
+    <div class="card kpi">
+        <div class="kpi-label"><span class="dot dot-lr"></span> RMSE Regresi Linear</div>
+        <div class="kpi-value">{{ results.lr.RMSE|num }}<small>ton</small></div>
+        <div class="kpi-sub">MAPE {{ results.lr.MAPE|num }}%</div>
+    </div>
+    <div class="card kpi">
+        <div class="kpi-label"><span class="dot dot-tes"></span> RMSE TES</div>
+        <div class="kpi-value">{{ results.tes.RMSE|num }}<small>ton</small></div>
+        <div class="kpi-sub">MAPE {{ results.tes.MAPE|num }}%</div>
+    </div>
+    <div class="card kpi">
+        <div class="kpi-label">RMSE terendah</div>
+        <div class="kpi-value" style="font-size: 17px; margin-top: 10px;">{{ results.best_method }}</div>
+        <div class="kpi-sub">pada {{ results.test_records }} data uji</div>
+    </div>
+</div>
+
+<div class="grid cols-3 section">
+    <div class="card span-2">
+        <div class="card-head">
+            <div>
+                <h2>Hasil produksi historis</h2>
+                <p>Ton per observasi. Area abu-abu adalah periode data uji.</p>
+            </div>
+        </div>
+        <div class="card-body">
+            <div id="chart-history" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-head"><h2>Metrik pada data uji</h2></div>
+        <div class="card-body flush">
+            <table class="table">
+                <thead><tr><th>Metrik</th><th class="right">LR</th><th class="right">TES</th></tr></thead>
+                <tbody>
+                {% for row in results.metric_rows %}
+                <tr>
+                    <td>{{ row.name }}</td>
+                    <td class="right {{ 'cell-lr' if row.winner == 'LR' }}">{{ row.lr|num }}</td>
+                    <td class="right {{ 'cell-tes' if row.winner == 'TES' }}">{{ row.tes|num }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="card-body" style="border-top: 1px solid var(--border);">
+            <p class="small muted">Nilai yang lebih kecil berwarna. Rincian ada di <a href="{{ url_for('analisis') }}">Evaluasi model</a>.</p>
+        </div>
+    </div>
+</div>
+
+<div class="grid cols-3 section">
+    <a class="card card-body" href="{{ url_for('perbandingan') }}">
+        <h3>Data uji <i class="ph ph-arrow-right"></i></h3>
+        <p class="muted small" style="margin-top: 4px;">Nilai aktual dan prediksi kedua metode untuk {{ results.test_records }} observasi terakhir.</p>
+    </a>
+    <a class="card card-body" href="{{ url_for('prediksi') }}">
+        <h3>Prediksi {{ results.future.prediction_period }} <i class="ph ph-arrow-right"></i></h3>
+        <p class="muted small" style="margin-top: 4px;">Proyeksi {{ results.future.total_months }} bulan dari kedua metode beserta ringkasan per tahun.</p>
+    </a>
+    <a class="card card-body" href="{{ url_for('dataset') }}">
+        <h3>Dataset <i class="ph ph-arrow-right"></i></h3>
+        <p class="muted small" style="margin-top: 4px;">Data mentah di database: unggah, ekspor, atau hapus baris.</p>
+    </a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if results %}
+{% include "layouts/plotly.html" %}
+<script>
+(function () {
+    var h = {{ history|tojson }};
+    var split = {{ results.split|tojson }};
+    Charts.plot('chart-history',
+        [Charts.line('Hasil produksi', h.dates, h.values, Charts.color.actual)],
+        Charts.band(split.test_period.start, split.test_period.end, 'Data uji'));
+})();
+</script>
+{% endif %}
+{% endblock %}

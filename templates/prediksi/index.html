@@ -1,0 +1,144 @@
+{% extends "layouts/main_layout.html" %}
+{% block title %}Prediksi{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Prediksi {{ results.future.prediction_period if results else '' }}</h1>
+        <p>Proyeksi bulanan dari kedua metode setelah data historis berakhir.</p>
+    </div>
+    {% if results %}
+    <div class="actions">
+        <a class="btn" href="{{ url_for('prediksi_export') }}"><i class="ph ph-download-simple"></i>Ekspor CSV</a>
+    </div>
+    {% endif %}
+</div>
+
+{% if results %}
+<div class="grid cols-4">
+    <div class="card kpi">
+        <div class="kpi-label">Periode</div>
+        <div class="kpi-value">{{ results.future.total_months }}<small>bulan</small></div>
+        <div class="kpi-sub">{{ (future|first).Tanggal }} – {{ (future|last).Tanggal }}</div>
+    </div>
+    <div class="card kpi">
+        <div class="kpi-label"><span class="dot dot-lr"></span> Rata-rata Regresi Linear</div>
+        <div class="kpi-value">{{ results.future.lr_average|num }}<small>ton</small></div>
+        <div class="kpi-sub">per bulan</div>
+    </div>
+    <div class="card kpi">
+        <div class="kpi-label"><span class="dot dot-tes"></span> Rata-rata TES</div>
+        <div class="kpi-value">{{ results.future.tes_average|num }}<small>ton</small></div>
+        <div class="kpi-sub">per bulan</div>
+    </div>
+    <div class="card kpi">
+        <div class="kpi-label">Rata-rata historis</div>
+        <div class="kpi-value">{{ (history['values']|sum / history['values']|length)|num }}<small>ton</small></div>
+        <div class="kpi-sub">{{ results.period }}</div>
+    </div>
+</div>
+
+<div class="card section">
+    <div class="card-head">
+        <div>
+            <h2>Historis dan proyeksi</h2>
+            <p>Garis putus-putus adalah hasil proyeksi.</p>
+        </div>
+        <div class="legend">
+            <span><span class="dot dot-actual"></span>Historis</span>
+            <span><span class="dot dot-lr"></span>Regresi Linear</span>
+            <span><span class="dot dot-tes"></span>TES</span>
+        </div>
+    </div>
+    <div class="card-body"><div id="chart-future" class="chart tall"></div></div>
+</div>
+
+<div class="note section">
+    Kedua proyeksi menyimpang jauh dari rata-rata historis: Regresi Linear memakai luas lahan dan jumlah petani
+    terakhir sebagai nilai tetap, sedangkan TES meneruskan tren 12 observasi terakhir secara linear.
+    Gunakan angka ini sebagai ilustrasi model, bukan sebagai target produksi.
+</div>
+
+<div class="grid cols-3 section">
+    <div class="card">
+        <div class="card-head"><h2>Ringkasan per tahun</h2><span class="muted small">ton</span></div>
+        <div class="card-body flush table-wrap">
+            <table class="table">
+                <thead>
+                    <tr><th>Tahun</th><th class="right">Rata-rata LR</th><th class="right">Rata-rata TES</th></tr>
+                </thead>
+                <tbody>
+                {% for y in yearly %}
+                <tr>
+                    <td>{{ y.Tahun }}</td>
+                    <td class="right cell-lr" title="min {{ y.LR_Min|num }}, maks {{ y.LR_Max|num }}">{{ y.LR_Mean|num }}</td>
+                    <td class="right cell-tes" title="min {{ y.TES_Min|num }}, maks {{ y.TES_Max|num }}">{{ y.TES_Mean|num }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card span-2">
+        <div class="card-head">
+            <h2>Prediksi bulanan</h2>
+            <div class="search">
+                <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+                <input class="input" type="search" placeholder="Cari tahun atau bulan" data-filter="future-table" aria-label="Cari di tabel">
+            </div>
+        </div>
+        <div class="card-body flush table-wrap scroll" style="max-height: 420px;">
+            <table class="table" id="future-table">
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Bulan</th>
+                        <th class="right">Regresi Linear</th>
+                        <th class="right">TES</th>
+                        <th class="right">Selisih</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for r in future %}
+                <tr>
+                    <td>{{ r.Tanggal }}</td>
+                    <td>{{ r.Nama_Bulan }}</td>
+                    <td class="right cell-lr">{{ r.Linear_Regression|num }}</td>
+                    <td class="right cell-tes">{{ r.Triple_Exp_Smoothing|num }}</td>
+                    <td class="right">{{ r.Selisih_LR_TES|num }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="card-body small muted" style="border-top: 1px solid var(--border);">
+            Menampilkan <span data-count="future-table">{{ future|length }}</span> dari {{ future|length }} baris. Selisih = LR − TES.
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if results %}
+{% include "layouts/plotly.html" %}
+<script>
+(function () {
+    var h = {{ history|tojson }};
+    var f = {{ future|tojson }};
+    var c = Charts.color;
+    var x = f.map(function (r) { return r.Tanggal; });
+    var lastDate = h.dates[h.dates.length - 1];
+    Charts.plot('chart-future', [
+        Charts.line('Historis', h.dates, h.values, c.actual, { line: { width: 1.4 } }),
+        Charts.line('Regresi Linear', x, f.map(function (r) { return r.Linear_Regression; }), c.lr, { line: { dash: 'dash' } }),
+        Charts.line('TES', x, f.map(function (r) { return r.Triple_Exp_Smoothing; }), c.tes, { line: { dash: 'dash' } })
+    ], {
+        shapes: [{ type: 'line', xref: 'x', yref: 'paper', x0: lastDate, x1: lastDate, y0: 0, y1: 1,
+                   line: { color: c.border, width: 1.5 } }]
+    });
+})();
+</script>
+{% endif %}
+{% endblock %}

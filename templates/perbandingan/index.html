@@ -1,0 +1,115 @@
+{% extends "layouts/main_layout.html" %}
+{% block title %}Data uji{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Data uji</h1>
+        <p>Nilai aktual dibandingkan dengan prediksi kedua metode untuk setiap observasi uji.</p>
+    </div>
+    {% if results %}
+    <div class="actions">
+        <a class="btn" href="{{ url_for('export_comparison') }}"><i class="ph ph-download-simple"></i>Ekspor CSV</a>
+    </div>
+    {% endif %}
+</div>
+
+{% if results %}
+{% set lr_err = error_stats.lr_error_stats %}
+{% set tes_err = error_stats.tes_error_stats %}
+<div class="grid cols-4">
+    <div class="card kpi">
+        <div class="kpi-label">Observasi uji</div>
+        <div class="kpi-value">{{ comparison|length }}</div>
+        <div class="kpi-sub">{{ results.split.test_period.start[:10] }} – {{ results.split.test_period.end[:10] }}</div>
+    </div>
+    <div class="card kpi">
+        <div class="kpi-label">Rentang aktual</div>
+        <div class="kpi-value">{{ comparison|map(attribute='Actual')|min|num }}–{{ comparison|map(attribute='Actual')|max|num }}</div>
+        <div class="kpi-sub">ton</div>
+    </div>
+    <div class="card kpi">
+        <div class="kpi-label"><span class="dot dot-lr"></span> Rata-rata |error| LR</div>
+        <div class="kpi-value">{{ lr_err.mean_abs_error|num }}<small>ton</small></div>
+        <div class="kpi-sub">maks {{ lr_err.max_error|num }} · min {{ lr_err.min_error|num }}</div>
+    </div>
+    <div class="card kpi">
+        <div class="kpi-label"><span class="dot dot-tes"></span> Rata-rata |error| TES</div>
+        <div class="kpi-value">{{ tes_err.mean_abs_error|num }}<small>ton</small></div>
+        <div class="kpi-sub">maks {{ tes_err.max_error|num }} · min {{ tes_err.min_error|num }}</div>
+    </div>
+</div>
+
+<div class="card section">
+    <div class="card-head">
+        <h2>Error absolut per observasi</h2>
+        <div class="legend">
+            <span><span class="dot dot-lr"></span>Regresi Linear</span>
+            <span><span class="dot dot-tes"></span>TES</span>
+        </div>
+    </div>
+    <div class="card-body"><div id="chart-abs-error" class="chart short"></div></div>
+</div>
+
+<div class="card section">
+    <div class="card-head">
+        <h2>Tabel perbandingan</h2>
+        <div class="search">
+            <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+            <input class="input" type="search" placeholder="Cari tanggal atau nilai" data-filter="comparison-table" aria-label="Cari di tabel">
+        </div>
+    </div>
+    <div class="card-body flush table-wrap scroll">
+        <table class="table" id="comparison-table">
+            <thead>
+                <tr>
+                    <th><button class="sort" data-col="0" data-type="num">No <i class="ph ph-caret-up-down"></i></button></th>
+                    <th><button class="sort" data-col="1">Tanggal <i class="ph ph-caret-up-down"></i></button></th>
+                    <th class="right"><button class="sort" data-col="2" data-type="num">Aktual <i class="ph ph-caret-up-down"></i></button></th>
+                    <th class="right"><button class="sort" data-col="3" data-type="num">Regresi Linear <i class="ph ph-caret-up-down"></i></button></th>
+                    <th class="right"><button class="sort" data-col="4" data-type="num">TES <i class="ph ph-caret-up-down"></i></button></th>
+                    <th class="right"><button class="sort" data-col="5" data-type="num">Error LR <i class="ph ph-caret-up-down"></i></button></th>
+                    <th class="right"><button class="sort" data-col="6" data-type="num">Error TES <i class="ph ph-caret-up-down"></i></button></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for r in comparison %}
+            <tr>
+                <td>{{ r.No }}</td>
+                <td>{{ r.Tanggal }}</td>
+                <td class="right">{{ r.Actual|num }}</td>
+                <td class="right cell-lr">{{ r.Linear_Regression|num }}</td>
+                <td class="right cell-tes">{{ r.Triple_Exp_Smoothing|num }}</td>
+                <td class="right {{ 'neg' if r.Error_LR < 0 }}">{{ r.Error_LR|num }}</td>
+                <td class="right {{ 'neg' if r.Error_TES < 0 }}">{{ r.Error_TES|num }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="card-body small muted" style="border-top: 1px solid var(--border);">
+        Menampilkan <span data-count="comparison-table">{{ comparison|length }}</span> dari {{ comparison|length }} baris.
+        Error = aktual − prediksi; nilai negatif berarti prediksi lebih tinggi dari aktual.
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if results %}
+{% include "layouts/plotly.html" %}
+<script>
+(function () {
+    var rows = {{ comparison|tojson }};
+    var c = Charts.color;
+    var x = rows.map(function (r) { return r.Tanggal; });
+    Charts.plot('chart-abs-error', [
+        { type: 'bar', name: 'Regresi Linear', x: x, y: rows.map(function (r) { return r.Abs_Error_LR; }),
+          marker: { color: c.lr }, hovertemplate: '%{y:.2f} ton<extra>Regresi Linear</extra>' },
+        { type: 'bar', name: 'TES', x: x, y: rows.map(function (r) { return r.Abs_Error_TES; }),
+          marker: { color: c.tes }, hovertemplate: '%{y:.2f} ton<extra>TES</extra>' }
+    ], { barmode: 'group', bargap: 0.25, yaxis: { title: { text: '|Error| (ton)' } } });
+})();
+</script>
+{% endif %}
+{% endblock %}

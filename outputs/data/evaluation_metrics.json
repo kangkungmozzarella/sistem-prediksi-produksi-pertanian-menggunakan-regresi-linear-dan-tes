@@ -1,0 +1,37 @@
+{
+  "linear_regression_metrics": {
+    "MAE": 36.891835111922006,
+    "MSE": 1528.8425632846302,
+    "RMSE": 39.10041640807205,
+    "MAPE": 77.55650789216682
+  },
+  "tes_metrics": {
+    "MAE": 0.32172162511451324,
+    "MSE": 0.16421398490984904,
+    "RMSE": 0.4052332475375744,
+    "MAPE": 0.6228392725754438
+  },
+  "comparison_table": [
+    {
+      "Metrik": "MAE",
+      "Linear Regression": 36.891835111922006,
+      "Triple Exp Smoothing": 0.32172162511451324
+    },
+    {
+      "Metrik": "MSE",
+      "Linear Regression": 1528.8425632846302,
+      "Triple Exp Smoothing": 0.16421398490984904
+    },
+    {
+      "Metrik": "RMSE",
+      "Linear Regression": 39.10041640807205,
+      "Triple Exp Smoothing": 0.4052332475375744
+    },
+    {
+      "Metrik": "MAPE",
+      "Linear Regression": 77.55650789216682,
+      "Triple Exp Smoothing": 0.6228392725754438
+    }
+  ],
+  "best_method": "Triple Exponential Smoothing"
+}

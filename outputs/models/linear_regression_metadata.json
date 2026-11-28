@@ -1,0 +1,18 @@
+{
+  "model_type": "LinearRegression",
+  "features": [
+    "Time_Index",
+    "Luas_Lahan",
+    "Jumlah_Petani",
+    "Bulan"
+  ],
+  "coefficients": [
+    0.9161665115928957,
+    -2.1506951549172744,
+    6.761805458553926,
+    0.11658917948479505
+  ],
+  "intercept": 16.641689428661437,
+  "train_score": 0.7773513576350797,
+  "test_score": -4.234210407559204
+}
